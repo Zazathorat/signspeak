@@ -3,34 +3,117 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --spacing-13: 3.25rem;
 }
 
 :root {
   color-scheme: dark;
-  --surface: #0b0b10;
+  --surface: #07070b;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    radial-gradient(900px 500px at 10% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
-    radial-gradient(700px 400px at 100% 0%, rgba(217, 70, 239, 0.1), transparent 60%),
-    var(--surface);
+  background: var(--surface);
   color: #ededf2;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+::selection {
+  background: rgba(217, 70, 239, 0.35);
+}
+
+/* ------------------------------------------------------------------ aurora background */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(1200px 700px at 50% -20%, rgba(124, 58, 237, 0.16), transparent 70%), var(--surface);
+}
+.aurora .blob {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.32;
+  will-change: transform;
+}
+.aurora .b1 { background: #7c3aed; top: -18vmax; left: -10vmax; animation: drift1 26s ease-in-out infinite alternate; }
+.aurora .b2 { background: #db2777; top: -10vmax; right: -16vmax; opacity: 0.22; animation: drift2 32s ease-in-out infinite alternate; }
+.aurora .b3 { background: #0891b2; bottom: -26vmax; left: 20vmax; opacity: 0.16; animation: drift3 38s ease-in-out infinite alternate; }
+.aurora .grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.aurora .gridlines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 75%);
+}
+@keyframes drift1 { to { transform: translate(14vmax, 10vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-12vmax, 14vmax) scale(0.9); } }
+@keyframes drift3 { to { transform: translate(-16vmax, -8vmax) scale(1.2); } }
+
+/* ------------------------------------------------------------------ glass */
+.glass {
+  background: linear-gradient(180deg, rgba(28, 26, 40, 0.72), rgba(16, 15, 24, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 40px -18px rgba(0, 0, 0, 0.7);
+  /* no backdrop-filter: it would re-blur the moving aurora behind every card each frame */
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #c4b5fd 0%, #f0abfc 35%, #f9a8d4 55%, #c4b5fd 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+
+/* ------------------------------------------------------------------ skeleton */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 kbd {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.7rem;
   padding: 0.05rem 0.35rem;
-  border-radius: 0.3rem;
+  border-radius: 0.35rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom-width: 2px;
   background: rgba(255, 255, 255, 0.05);
 }
 
-@keyframes ping-once {
-  0% { transform: scale(0.6); opacity: 0; }
-  30% { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1.4); opacity: 0; }
+.caret { animation: caret 1.05s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .aurora .blob, .text-gradient, .skeleton, .caret { animation: none !important; }
 }
-.animate-ping-once { animation: ping-once 0.35s ease-out forwards; }
+
+/* confusion-matrix cells: springy pop-in done in CSS (cheap for 676 elements) */
+.cm-cell { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms; }
+.cm-in { animation: cm-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes cm-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cm-in { animation: none; } .cm-cell { transition: none; } }

@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { springs } from "@/lib/utils";
 import { classify, loadClassifier } from "@/lib/classifier";
 import { activeDelegate, loadHandLandmarker } from "@/lib/handTracker";
 import { normalizeLandmarks, LETTERS } from "@/lib/normalize";
@@ -78,30 +83,56 @@ export default function Benchmark() {
         correct,
         total: SAMPLES.length,
       });
+      toast.success("Benchmark complete", { description: `${correct}/${SAMPLES.length} sample photos correct on this device.` });
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
+      toast.error("Benchmark failed");
     } finally {
       setBusy(false);
     }
   }
 
+  const tiles = res
+    ? [
+        { t: "MLP (onnxruntime-web)", v: `${res.mlpMs.toFixed(3)} ms`, n: `p95 ${res.mlpP95.toFixed(3)} ms · 1000 runs` },
+        { t: "Hand landmarks", v: `${res.handMs.toFixed(1)} ms`, n: `${res.delegate} delegate · per image` },
+        { t: "Cold model load", v: `${Math.round(res.coldLoadMs)} ms`, n: "WASM + both models" },
+        { t: "Sample photos", v: `${res.correct}/${res.total}`, n: "end-to-end correct" },
+      ]
+    : [];
+
   return (
     <div>
-      <button
-        onClick={run}
-        disabled={busy}
-        className="rounded-xl bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60"
-      >
-        {busy ? "Benchmarking…" : res ? "Run again" : "Run in-browser benchmark"}
-      </button>
-      {err && <p className="mt-3 text-sm text-red-300">{err}</p>}
+      <Button variant="primary" onClick={run} disabled={busy}>
+        {busy ? "Benchmarking…" : res ? "↻ Run again" : "⚡ Run in-browser benchmark"}
+      </Button>
+      {err && <p className="mt-3 text-sm text-red-300" role="alert">{err}</p>}
+      {busy && !res && (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}
+        </div>
+      )}
       {res && (
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4" data-testid="bench">
-          <div className="rounded-xl bg-white/5 p-3"><dt className="text-zinc-500">MLP (onnxruntime-web)</dt><dd className="font-mono text-lg">{res.mlpMs.toFixed(3)} ms</dd><dd className="text-xs text-zinc-500">p95 {res.mlpP95.toFixed(3)} ms · 1000 runs</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="text-zinc-500">Hand landmarks</dt><dd className="font-mono text-lg">{res.handMs.toFixed(1)} ms</dd><dd className="text-xs text-zinc-500">{res.delegate} delegate · per image</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="text-zinc-500">Cold model load</dt><dd className="font-mono text-lg">{Math.round(res.coldLoadMs)} ms</dd><dd className="text-xs text-zinc-500">WASM + both models</dd></div>
-          <div className="rounded-xl bg-white/5 p-3"><dt className="text-zinc-500">Sample photos</dt><dd className="font-mono text-lg">{res.correct}/{res.total}</dd><dd className="text-xs text-zinc-500">end-to-end correct</dd></div>
-        </dl>
+        <motion.dl
+          key={res.mlpMs}
+          initial="hidden"
+          animate="show"
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
+          className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4"
+          data-testid="bench"
+        >
+          {tiles.map((x) => (
+            <motion.div
+              key={x.t}
+              variants={{ hidden: { opacity: 0, y: 14, scale: 0.9 }, show: { opacity: 1, y: 0, scale: 1, transition: springs.bouncy } }}
+              className="rounded-2xl bg-white/[0.05] p-3 ring-1 ring-inset ring-white/5"
+            >
+              <dt className="text-xs text-zinc-500">{x.t}</dt>
+              <dd className="font-display text-xl font-bold tabular-nums">{x.v}</dd>
+              <dd className="text-[11px] text-zinc-500">{x.n}</dd>
+            </motion.div>
+          ))}
+        </motion.dl>
       )}
     </div>
   );

@@ -20,13 +20,23 @@
 
 ---
 
+## Demo
+
+![SignSpeak spelling "HI BY": each recognised letter springs into the sentence as a tile, with a glowing hand skeleton, a live confidence ring and bar, and a toast after the first word](docs/demo.gif)
+
+<sub>Recorded from the production build with the built-in <code>/#demo=HI,BY</code> deep link, which runs the sample photos through the real pipeline (no webcam needed).</sub>
+
 ## Screenshots
 
-| Type by signing | Training metrics page |
+| Landing | Translator |
 |---|---|
-| ![SignSpeak translator: the hand skeleton is drawn over a photo of the ASL letter L, predicted at 98% confidence](docs/translator.png) | ![Metrics page: KPI tiles, per-class F1 dot plot, confusion matrix, baselines](docs/metrics.png) |
+| ![Landing hero with an animated headline, CTA buttons, count-up stats and floating H-E-L-L-O tiles](docs/hero.jpg) | ![Translator: the glowing hand skeleton over the letter Y at 98% confidence, with the sentence HI BY as tiles](docs/translator.jpg) |
 
-| Confusion matrix (test set) | Training curves |
+| Model metrics page | Mobile |
+|---|---|
+| ![Metrics page: count-up KPI tiles, animated per-class F1 dot plot, interactive confusion matrix, baselines, training curves](docs/metrics.jpg) | <img src="docs/mobile.jpg" alt="Mobile layout of the home page" width="260"> |
+
+| Confusion matrix (test set, from `train.py`) | Training curves |
 |---|---|
 | ![confusion matrix](docs/confusion_matrix.png) | ![training curves](docs/training_curves.png) |
 
@@ -39,6 +49,16 @@
 - **Metrics page** built from the real `metrics.json`: per-class F1, an interactive confusion matrix, baselines, cross-source generalisation and training curves.
 - **On-device benchmark**: measures MLP and hand-tracker latency on *your* hardware.
 - **Private by design**: no server, no API keys, no uploads. The WASM runtimes and both models are self-hosted static files.
+
+### UI and motion design
+
+- **Spring physics everywhere** ([Motion](https://motion.dev)): shared spring presets (`src/lib/utils.ts`) drive the staggered page and card entrances, hover lift, button press squish, the sliding nav and mode pills, and in-view chart reveals.
+- **Letters as tiles**: each recognised letter springs into the sentence as a key-cap tile; backspace pops it out; words reflow with layout animations.
+- **Live feedback**: the confidence bar wobbles on an under-damped spring and turns green above 80%, the top-3 list re-orders with layout animation, the hold-to-type ring fills, and the hand skeleton glows (canvas shadow blur).
+- **Polished states**: skeleton loaders while the models load, friendly empty and error states, toast notifications (sonner), and a confetti burst on completed words.
+- **Look**: dark aurora gradient background, glass cards, Bricolage Grotesque display type with Geist, and shadcn-style `Button` and `Card` primitives (cva + tailwind-merge).
+- **Respects `prefers-reduced-motion`**: `MotionConfig reducedMotion="user"` plus CSS fallbacks turn off the aurora drift, shimmer, confetti and entrance motion.
+- **Measured smoothness** (headless Edge, 1400×900, frame-time sampler): home page scroll **121 fps** average with a p95 frame time of 8.3 ms; metrics page scroll **93 fps** with p95 16.1 ms. The 676 confusion-matrix cells animate in CSS, and the glass cards avoid `backdrop-filter`, to stay inside the 60 fps budget. Layout was checked at 390 px wide with no horizontal overflow and no console errors.
 
 ## How it works
 
@@ -103,7 +123,7 @@ The hand tracker, not the classifier, sets the frame rate. The classifier costs 
 | Layer | Tools |
 |---|---|
 | Training | Python 3.14, PyTorch 2.16, MediaPipe 1.5 (Tasks API), scikit-learn (metrics + baselines), ONNX / ONNX Runtime, Matplotlib |
-| Web app | Next.js 16 (App Router, static prerendering), React 19, TypeScript, Tailwind CSS 4 |
+| Web app | Next.js 16 (App Router, static prerendering), React 19, TypeScript, Tailwind CSS 4, Motion (spring animations), sonner (toasts), canvas-confetti, shadcn-style primitives (cva + tailwind-merge) |
 | Inference | `@mediapipe/tasks-vision` (WASM + WebGL GPU delegate), `onnxruntime-web` (WASM) |
 | Audio | Web Speech API (`speechSynthesis`) |
 | Hosting | Vercel (static, zero server cost) |
@@ -122,7 +142,7 @@ signspeak/
 ├── scripts/copy-wasm.mjs     # self-hosts the WASM runtimes at build time
 └── src/
     ├── app/                  # / (translator) and /metrics
-    ├── components/           # Translator, Charts, Benchmark
+    ├── components/           # Hero, Translator (+ PredictionPanel, SentenceTiles), Charts, Benchmark, ui/ primitives
     └── lib/                  # normalize, classifier, handTracker, smoother, speech
 ```
 
