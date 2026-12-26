@@ -90,7 +90,7 @@ All model numbers come from [`training/train.py`](training/train.py) on a held-o
 |---|---|
 | MLP inference (onnxruntime-web, WASM, 1 thread) | **0.074 ms** mean · 0.20 ms p95 (1,000 runs) |
 | Hand landmarks (MediaPipe, GPU delegate) | 22.5 ms per image |
-| Cold load (WASM runtimes + both models) | 602 ms (localhost) |
+| Cold load (WASM runtimes + both models) | 645 ms from the Vercel deployment · 602 ms on localhost |
 | Sample photos end-to-end | 8 / 8 correct |
 | Python ONNX Runtime (CPU) | 0.027 ms per sample |
 
