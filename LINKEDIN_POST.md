@@ -15,8 +15,8 @@ No server, no API keys, no video uploads. Your camera never leaves your device, 
 
 What I learned: the hardest problem wasn't the model, it was generalisation. When I trained on one dataset and tested on the other, accuracy fell to about 75%, so I mixed both sources. Different cameras and different signers mattered more than any architecture change. I published those numbers, along with the confusion matrix and per-letter F1, on a metrics page in the app.
 
-▶ Try it: LIVE_URL
-💻 Code + training pipeline: REPO_URL
+▶ Try it: https://signspeak-flame.vercel.app
+💻 Code + training pipeline: https://github.com/Zazathorat/signspeak
 
 Next.js · TypeScript · Tailwind · PyTorch · ONNX Runtime Web · MediaPipe · Vercel
 

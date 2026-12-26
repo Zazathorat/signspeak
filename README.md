@@ -4,7 +4,7 @@
 
 **Real-time ASL fingerspelling → text → speech, running 100% in the browser with a model I trained myself.**
 
-### [▶ Live demo: LIVE_URL](LIVE_URL)
+### [▶ Live demo: https://signspeak-flame.vercel.app](https://signspeak-flame.vercel.app)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
